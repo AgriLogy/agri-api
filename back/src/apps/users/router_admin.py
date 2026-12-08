@@ -227,6 +227,9 @@ def _serialize_me(user: CustomUser) -> dict[str, Any]:
         # RBAC tier (#444) — kept in lockstep with fastapp's /users/me so the
         # strangler parity net stays byte-exact.
         "access_level": _access_level_of(user),
+        # Read by the admin console's staff guard (agri-admin #86).
+        "is_staff": bool(user.is_staff),
+        "is_superuser": bool(user.is_superuser),
     }
 
 

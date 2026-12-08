@@ -123,7 +123,12 @@ def test_users_me_get_is_identical(fast, django, owner):
         "first_name",
         "last_name",
         "access_level",
+        "is_staff",
+        "is_superuser",
     }
+    # Staff flags drive the admin console guard; a plain owner is neither.
+    assert body["is_staff"] is False
+    assert body["is_superuser"] is False
     # RBAC tier (#444): exposed for the frontend, byte-identical across surfaces.
     assert body["access_level"] == "editor"
     assert body["username"] == "sr-owner"
@@ -133,6 +138,19 @@ def test_users_me_get_is_identical(fast, django, owner):
     assert body["phone_number"] == "+212600000009"
     assert body["first_name"] == "Sr"
     assert body["last_name"] == "Owner"
+
+
+def test_users_me_exposes_staff_flags(fast, django, django_user_model):
+    staff = django_user_model.objects.create_superuser(
+        username="sr-staff",
+        email="sr-staff@example.com",
+        password="irrelevant-3921",
+    )
+    dj, fp = _both_get(fast, django, staff, "/users/me")
+    assert fp.status_code == 200, fp.text
+    assert dj.content == fp.content
+    assert fp.json()["is_staff"] is True
+    assert fp.json()["is_superuser"] is True
 
 
 # ---------------------------------------------------------------------------
