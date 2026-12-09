@@ -1,6 +1,29 @@
 # CHANGELOG
 
 
+## v1.153.1 (2026-12-09)
+
+### Bug Fixes
+
+- **users**: Expose is_staff/is_superuser on /users/me
+  ([#558](https://github.com/AgriLogy/agri-api/pull/558),
+  [`4f1cc93`](https://github.com/AgriLogy/agri-api/commit/4f1cc93c04625830febdf18f3eb33ce464f6ee1a))
+
+## Problem Staff accounts (anass, admin, zak) sign in to admin.agrogo-datafarm.com and are
+  immediately sent back to the login page with « Ce compte n'a pas accès à l'administration ».
+
+Prod logs 2026-12-08 23:47 UTC: POST /auth/sessions 200, GET /users/me 200, /admin/overview 200. The
+  API accepts the account; the console's `CurrentAdminProvider` guard (agri-admin #86) checks
+  `is_staff === true` on GET /users/me, and /users/me never returned `is_staff`, so the guard fails
+  closed for everyone.
+
+## Fix - Add `is_staff` and `is_superuser` to `_serialize_me` in both fastapp
+  (`routers/selfreads.py`) and Django (`apps/users/router_admin.py`) so the parity net stays
+  byte-identical. - Parity test: owner → both false; new superuser test → both true.
+
+Self-only fields; nothing about other users is exposed.
+
+
 ## v1.153.0 (2026-11-27)
 
 ### Features
