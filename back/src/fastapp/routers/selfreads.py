@@ -78,6 +78,10 @@ def _serialize_me(row: CustomUserCustomuser) -> dict[str, object]:
         # RBAC tier (#444) — the frontend uses it to show/hide edit/delete
         # affordances. Falls back to the safest floor if the column is null.
         "access_level": getattr(row, "access_level", None) or "monitor",
+        # The admin console's staff guard reads these; without them every
+        # staff login was bounced to /admin/login?reason=no-access.
+        "is_staff": bool(row.is_staff),
+        "is_superuser": bool(row.is_superuser),
     }
 
 
